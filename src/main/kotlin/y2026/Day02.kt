@@ -5,7 +5,9 @@ import util.input
 
 fun main() {
     expect(0L, 0L) {
-        val routes = "roygbv".mapIndexed { index, ch -> ch to index }.toMap()
+        val seq = "oygbvr"
+
+        val routes = seq.mapIndexed { index, ch -> ch to index }.toMap()
         fun distance(a: Char, b: Char): Int {
             val c = routes[a] ?: 0
             val n = (routes[b] ?: 0) - 1
@@ -19,7 +21,7 @@ fun main() {
 
         val counts = input[0].groupingBy { it }.eachCount()
 
-        "rvbgyo".fold('r') { current, next ->
+        seq.reversed().fold('r') { current, next ->
             counts[next]?.let {
                 part2Result += distance(current, next)
                 part2Result += (it - 1) * 6
