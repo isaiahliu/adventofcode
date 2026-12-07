@@ -19,61 +19,55 @@ fun main() {
         }
 
         val corner = adjacent.entries.firstOrNull { it.value.size == 2 }?.key ?: 0
-        fun fillMap(from: Int): Array<IntArray> {
-            val result = Array(adjacent.size) { IntArray(adjacent.size) { -1 } }
-            val filled = hashSetOf(from)
-            result[0][0] = from
 
-            var distance = 1
+        val map = Array(adjacent.size) { IntArray(adjacent.size) { -1 } }
+        val filled = hashSetOf(corner)
+        map[0][0] = corner
 
-            var found = true
-            var maxRow = 0
-            var maxColumn = 0
+        var distance = 1
 
-            while (found) {
-                found = false
+        var found = true
+        var size = 1
 
-                for (row in 0..distance) {
-                    val column = distance - row
-                    val leftLeftBottom =
-                        result.getOrNull(row + 1)?.getOrNull(column - 2)?.let { adjacent[it] }.orEmpty()
+        while (found) {
+            found = false
 
-                    val left = buildSet {
-                        addAll(result.getOrNull(row)?.getOrNull(column - 1)?.let { adjacent[it] }
-                            .orEmpty())
-                        removeAll(filled)
-                        removeAll(leftLeftBottom)
-                    }
-                    val top = result.getOrNull(row - 1)?.getOrNull(column)?.let { adjacent[it] }.orEmpty() - filled
-                    val selected = when {
-                        left.isEmpty() && top.isEmpty() -> continue
-                        left.isEmpty() -> top.first()
-                        top.isEmpty() -> left.first()
-                        else -> left.intersect(top).first()
-                    }
+            for (row in 0..distance) {
+                val column = distance - row
+                val leftLeftBottom =
+                    map.getOrNull(row + 1)?.getOrNull(column - 2)?.let { adjacent[it] }.orEmpty()
 
-                    found = true
-                    filled += selected
-                    result[row][column] = selected
-
-                    maxRow = maxOf(maxRow, row)
-                    maxColumn = maxOf(maxColumn, column)
+                val left = buildSet {
+                    addAll(map.getOrNull(row)?.getOrNull(column - 1)?.let { adjacent[it] }
+                        .orEmpty())
+                    removeAll(filled)
+                    removeAll(leftLeftBottom)
                 }
-                distance++
+                val top = map.getOrNull(row - 1)?.getOrNull(column)?.let { adjacent[it] }.orEmpty() - filled
+                val selected = when {
+                    left.isEmpty() && top.isEmpty() -> continue
+                    left.isEmpty() -> top.first()
+                    top.isEmpty() -> left.first()
+                    else -> left.intersect(top).first()
+                }
+
+                found = true
+                filled += selected
+                map[row][column] = selected
+
+                size = maxOf(size, row)
             }
-
-            return Array(maxRow + 1) { row -> IntArray(maxColumn + 1) { column -> result[row][column] } }
+            distance++
         }
-
-        val map = fillMap(corner)
-        val size = map.size
 
         part1Result = map[size / 2][size / 2]
 
         val nodes = hashMapOf<Int, Pair<Int, Int>>()
-        map.forEachIndexed { row, r ->
-            r.forEachIndexed { column, num ->
-                nodes[num] = Pair(row, column)
+
+        repeat(size) { r ->
+            repeat(size) { c ->
+                nodes[map[r][c]] = Pair(r, c)
+
             }
         }
 
