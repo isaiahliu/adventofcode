@@ -55,7 +55,7 @@ fun main() {
                 filled += selected
                 map[row][column] = selected
 
-                size = maxOf(size, row)
+                size = maxOf(size, row + 1)
             }
             distance++
         }
