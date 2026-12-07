@@ -4,7 +4,7 @@ import util.expect
 import util.input
 
 fun main() {
-    expect(0, "") {
+    expect(0, "Not Found") {
         val adjacent = hashMapOf<Int, MutableSet<Int>>()
 
         input.forEach { line ->
@@ -66,8 +66,9 @@ fun main() {
         }
 
         val map = fillMap(corner)
+        val size = map.size
 
-        part1Result = map[map.size / 2][map[0].size / 2]
+        part1Result = map[size / 2][size / 2]
 
         val nodes = hashMapOf<Int, Pair<Int, Int>>()
         map.forEachIndexed { row, r ->
@@ -75,8 +76,6 @@ fun main() {
                 nodes[num] = Pair(row, column)
             }
         }
-
-        val size = map.size
 
         val rotates = arrayOf(
             //original
@@ -103,25 +102,25 @@ fun main() {
         fun match(
             from: Pair<Int, Int>,
             to: Pair<Int, Int>,
-            processedFrom: Pair<Int, Int>,
-            processedTo: Pair<Int, Int>
+            transformedFrom: Pair<Int, Int>,
+            transformedTo: Pair<Int, Int>
         ): Boolean {
-            return from.first - to.first == processedFrom.first - processedTo.first && from.second - to.second == processedFrom.second - processedTo.second
+            return from.first - to.first == transformedFrom.first - transformedTo.first && from.second - to.second == transformedFrom.second - transformedTo.second
         }
 
         found@ for (rotate in rotates) {
             for (mirror in mirrors) {
-                val processedId1 = nodes[1]?.let { mirror(rotate(it)) } ?: break
-                val processedId2 = nodes[2]?.let { mirror(rotate(it)) } ?: break
-                val processedId3 = nodes[3]?.let { mirror(rotate(it)) } ?: break
+                val transformedId1 = nodes[1]?.let { mirror(rotate(it)) } ?: break
+                val transformedId2 = nodes[2]?.let { mirror(rotate(it)) } ?: break
+                val transformedId3 = nodes[3]?.let { mirror(rotate(it)) } ?: break
 
-                if (match(id1, id2, processedId1, processedId2)
-                    && match(id2, id3, processedId2, processedId3)
-                    && match(id1, id3, processedId1, processedId3)
+                if (match(id1, id2, transformedId1, transformedId2)
+                    && match(id2, id3, transformedId2, transformedId3)
+                    && match(id1, id3, transformedId1, transformedId3)
                 ) {
                     val (r, c) = nodes[2026]?.let { mirror(rotate(it)) } ?: break
 
-                    part2Result = "${r - processedId1.first + id1.first},${c - processedId1.second + id1.second}"
+                    part2Result = "${r - transformedId1.first + id1.first},${c - transformedId1.second + id1.second}"
                     break@found
                 }
             }
