@@ -6,7 +6,7 @@ import util.input
 fun main() {
     expect("", "") {
         val seed = input[0].split(" ").last()
-        var start = input[1].split(" ").last().toLong()
+        val start = input[1].split(" ").last().toInt()
         val length = input[2].split(" ").last().toInt()
 
         fun binarySearchPeriodStart(index: Long, maxSeg: Int): Int {
@@ -42,7 +42,7 @@ fun main() {
 
         part1Result = buildString {
             repeat(length) {
-                append(search(start + it - 1))
+                append(search(start + it - 1L))
             }
         }
 
